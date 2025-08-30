@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Drug Safety Assistant</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Light shimmer for loading state */
+    .shimmer {
+      background: linear-gradient(90deg, rgba(0,0,0,0.06) 25%, rgba(0,0,0,0.12) 37%, rgba(0,0,0,0.06) 63%);
+      background-size: 400% 100%;
+      animation: shimmer 1.4s ease infinite;
+    }
+    @keyframes shimmer { 0% { background-position: 100% 0 } 100% { background-position: 0 0 } }
+    details > summary::-webkit-details-marker { display: none; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 backdrop-blur bg-white/70 border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="h-10 w-10 rounded-2xl bg-indigo-600 flex items-center justify-center text-white font-bold">Rx</div>
+        <h1 class="text-xl sm:text-2xl font-semibold">Drug Safety Assistant</h1>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btn-settings" class="px-3 py-2 rounded-xl border border-slate-300 hover:bg-slate-100 text-sm">Settings</button>
+        <a href="#" id="btn-sample" class="px-3 py-2 rounded-xl bg-indigo-600 text-white text-sm hover:bg-indigo-700">Load Sample</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main content -->
+  <main class="max-w-6xl mx-auto p-4 grid grid-cols-1 lg:grid-cols-3 gap-4">
+    <!-- Left column: Inputs -->
+    <section class="lg:col-span-1">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+        <h2 class="text-lg font-semibold mb-3">Patient & Input</h2>
+        <label class="block text-sm font-medium mb-1" for="age">Patient age (years)</label>
+        <input id="age" type="number" min="0" step="1" placeholder="e.g., 65" class="w-full rounded-xl border-slate-300 focus:border-indigo-500 focus:ring-indigo-500" />
+
+        <div class="mt-4">
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-sm font-medium">Medications</label>
+            <div class="flex gap-2">
+              <button id="add-drug" class="text-indigo-600 text-sm hover:underline">+ Add</button>
+              <button id="clear-drugs" class="text-slate-500 text-sm hover:underline">Clear</button>
+            </div>
+          </div>
+          <div id="drug-list" class="space-y-2"></div>
+          <p class="text-xs text-slate-500 mt-2">Enter one row per medication. Include dose & frequency if known.</p>
+        </div>
+
+        <div class="mt-6">
+          <label for="note-text" class="block text-sm font-medium mb-1">Unstructured prescription / note</label>
+          <textarea id="note-text" rows="4" placeholder="e.g., Start amoxicillin 500 mg PO TID x7 days; continue metformin 500 mg BID; avoid NSAIDs..." class="w-full rounded-xl border-slate-300 focus:border-indigo-500 focus:ring-indigo-500"></textarea>
+          <div class="flex gap-2 mt-2">
+            <button id="btn-extract" class="px-3 py-2 rounded-xl border border-slate-300 hover:bg-slate-100 text-sm">NLP: Extract meds</button>
+            <button id="btn-clear-note" class="px-3 py-2 rounded-xl border border-slate-300 hover:bg-slate-100 text-sm">Clear note</button>
+          </div>
+        </div>
+
+        <div class="mt-6 grid grid-cols-2 gap-2">
+          <button id="btn-analyze" class="px-3 py-2 rounded-xl bg-indigo-600 text-white hover:bg-indigo-700">Analyze Safety</button>
+          <button id="btn-reset" class="px-3 py-2 rounded-xl border border-slate-300 hover:bg-slate-100">Reset</button>
+        </div>
+
+        <p class="mt-4 text-xs text-slate-500">This UI calls your FastAPI backend (e.g., <span class="font-mono">/api/nlp/extract</span>, <span class="font-mono">/api/analyze</span>). No PHI is stored by the frontend.</p>
+      </div>
+    </section>
+
+    <!-- Right column: Results -->
+    <section class="lg:col-span-2 space-y-4">
+      <!-- Interactions -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-semibold">Interaction Alerts</h2>
+          <span id="interaction-count" class="text-sm text-slate-500"></span>
+        </div>
+        <div id="interactions" class="mt-3 grid gap-3"></div>
+      </div>
+
+      <!-- Dosage recommendations -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-semibold">Age‑specific Dosage Recommendations</h2>
+          <span id="dosage-count" class="text-sm text-slate-500"></span>
+        </div>
+        <div id="dosages" class="mt-3 grid gap-3"></div>
+      </div>
+
+      <!-- Alternative suggestions -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-semibold">Alternative Medication Suggestions</h2>
+          <span id="alt-count" class="text-sm text-slate-500"></span>
+        </div>
+        <div id="alternatives" class="mt-3 grid gap-3"></div>
+      </div>
+
+      <!-- Raw JSON (collapsible) -->
+      <details class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4" open>
+        <summary cla
